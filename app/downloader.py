@@ -324,7 +324,11 @@ def download_media(
     }
 
     if ffmpeg_exe:
-        ydl_opts["ffmpeg_location"] = str(Path(ffmpeg_exe).parent)
+        ff_path = Path(ffmpeg_exe)
+        if ff_path.name.lower() in ("ffmpeg.exe", "ffmpeg"):
+            ydl_opts["ffmpeg_location"] = str(ff_path.parent)
+        else:
+            ydl_opts["ffmpeg_location"] = str(ff_path)
 
     if options.is_playlist and options.selected_indices:
         items_str = format_playlist_items(options.selected_indices)
