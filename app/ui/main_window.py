@@ -477,7 +477,12 @@ class MainWindow(ctk.CTk):
 
         def worker() -> None:
             try:
-                info = fetch_media_info(url, self._settings.cookies_from_browser)
+                info = fetch_media_info(
+                    url,
+                    cookies_from_browser=self._settings.cookies_from_browser,
+                    proxy=self._settings.proxy,
+                    force_ipv4=self._settings.force_ipv4,
+                )
                 self.after(0, lambda: self._on_info_loaded(info))
             except Exception as exc:
                 msg = str(exc)
@@ -626,6 +631,8 @@ class MainWindow(ctk.CTk):
             embed_thumbnail=self._settings.embed_thumbnail,
             ffmpeg_path=self._settings.ffmpeg_path,
             cookies_from_browser=self._settings.cookies_from_browser,
+            proxy=self._settings.proxy,
+            force_ipv4=self._settings.force_ipv4,
         )
 
         self._add_job(title, options)

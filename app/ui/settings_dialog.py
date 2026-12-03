@@ -31,7 +31,7 @@ class SettingsDialog(ctk.CTkToplevel):
     ) -> None:
         super().__init__(master)
         self.title("Настройки")
-        self.geometry("560x420")
+        self.geometry("560x530")
         self.resizable(False, False)
         self.transient(master)
         self.grab_set()
@@ -110,6 +110,28 @@ class SettingsDialog(ctk.CTkToplevel):
             height=34,
         ).pack(fill="x", pady=(4, 14))
 
+        # Proxy & Network
+        ctk.CTkLabel(
+            body,
+            text="Прокси (необязательно, например http://127.0.0.1:10809 или socks5://...)",
+            font=ctk.CTkFont(weight="bold"),
+        ).pack(anchor="w")
+        self._proxy_var = ctk.StringVar(value=settings.proxy)
+        ctk.CTkEntry(
+            body,
+            textvariable=self._proxy_var,
+            placeholder_text="Оставьте пустым для прямого подключения",
+            height=34,
+        ).pack(fill="x", pady=(4, 8))
+
+        self._ipv4_var = ctk.BooleanVar(value=settings.force_ipv4)
+        ctk.CTkCheckBox(
+            body,
+            text="Принудительно использовать IPv4 (помогает при ошибках timed out)",
+            variable=self._ipv4_var,
+            font=ctk.CTkFont(size=12),
+        ).pack(anchor="w", pady=(0, 14))
+
         # Theme
         ctk.CTkLabel(
             body, text="Тема оформления", font=ctk.CTkFont(weight="bold")
@@ -170,6 +192,8 @@ class SettingsDialog(ctk.CTkToplevel):
         self._settings.download_dir = self._dir_var.get().strip() or self._settings.download_dir
         self._settings.ffmpeg_path = self._ffmpeg_var.get().strip()
         self._settings.cookies_from_browser = browser_val
+        self._settings.proxy = self._proxy_var.get().strip()
+        self._settings.force_ipv4 = self._ipv4_var.get()
         self._settings.theme = theme_reverse.get(self._theme_var.get(), "dark")
         self._on_save(self._settings)
         self.destroy()
