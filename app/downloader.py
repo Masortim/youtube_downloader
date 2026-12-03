@@ -76,6 +76,8 @@ class DownloadOptions:
     embed_thumbnail: bool = True
     ffmpeg_path: str = ""
     cookies_from_browser: str = ""
+    proxy: str = ""
+    force_ipv4: bool = True
 
 
 @dataclass
@@ -149,7 +151,26 @@ def _apply_cookies(ydl_opts: dict[str, Any], cookies_from_browser: str) -> None:
         ydl_opts["cookiesfrombrowser"] = (browser,)
 
 
-def fetch_media_info(url: str, cookies_from_browser: str = "") -> MediaInfo:
+def _apply_network_opts(
+    ydl_opts: dict[str, Any], proxy: str = "", force_ipv4: bool = True
+) -> None:
+    ydl_opts["socket_timeout"] = 30
+    ydl_opts["retries"] = 10
+    ydl_opts["fragment_retries"] = 10
+    ydl_opts["file_access_retries"] = 5
+    if force_ipv4:
+        ydl_opts["source_address"] = "0.0.0.0"
+    clean_proxy = (proxy or "").strip()
+    if clean_proxy:
+        ydl_opts["proxy"] = clean_proxy
+
+
+def fetch_media_info(
+    url: str,
+    cookies_from_browser: str = "",
+    proxy: str = "",
+    force_ipv4: bool = True,
+) -> MediaInfo:
     """Fetch metadata for a YouTube video or playlist without downloading."""
     ydl_opts: dict[str, Any] = {
         "quiet": True,
@@ -159,6 +180,7 @@ def fetch_media_info(url: str, cookies_from_browser: str = "") -> MediaInfo:
         "ignoreerrors": True,
     }
     _apply_cookies(ydl_opts, cookies_from_browser)
+    _apply_network_opts(ydl_opts, proxy=proxy, force_ipv4=force_ipv4)
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=False)
@@ -360,6 +382,7 @@ def download_media(
         ydl_opts["postprocessors"] = postprocessors
 
     _apply_cookies(ydl_opts, options.cookies_from_browser)
+    _apply_network_opts(ydl_opts, proxy=options.proxy, force_ipv4=options.force_ipv4)
 
     progress_cb(
         ProgressUpdate(

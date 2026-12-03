@@ -34,6 +34,8 @@ class AppSettings:
     embed_thumbnail: bool = True
     ffmpeg_path: str = ""
     cookies_from_browser: str = ""  # "", "chrome", "edge", "firefox", "brave", "opera"
+    proxy: str = ""  # e.g. "http://127.0.0.1:10809" or "socks5://127.0.0.1:10808"
+    force_ipv4: bool = True
 
     def __post_init__(self) -> None:
         if not self.download_dir:
