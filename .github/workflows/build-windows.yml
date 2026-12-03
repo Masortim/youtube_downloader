@@ -32,6 +32,21 @@ jobs:
           PYTHONPATH: .
         run: pytest -v
 
+      - name: Prepare FFmpeg and FFprobe binaries
+        run: |
+          $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source
+          $ffprobe = (Get-Command ffprobe -ErrorAction SilentlyContinue).Source
+          if (-not $ffmpeg -or -not $ffprobe) {
+            choco install ffmpeg -y --no-progress
+            refreshenv
+            $ffmpeg = (Get-Command ffmpeg).Source
+            $ffprobe = (Get-Command ffprobe).Source
+          }
+          New-Item -ItemType Directory -Force -Path "vendor_ffmpeg" | Out-Null
+          Copy-Item $ffmpeg "vendor_ffmpeg\ffmpeg.exe"
+          Copy-Item $ffprobe "vendor_ffmpeg\ffprobe.exe"
+          Get-ChildItem "vendor_ffmpeg"
+
       - name: Build YTDownloader.exe with PyInstaller
         run: |
           pyinstaller `
@@ -39,6 +54,8 @@ jobs:
             --onefile `
             --windowed `
             --name "YTDownloader" `
+            --add-binary "vendor_ffmpeg\ffmpeg.exe;." `
+            --add-binary "vendor_ffmpeg\ffprobe.exe;." `
             --collect-all customtkinter `
             --collect-all imageio_ffmpeg `
             main.py

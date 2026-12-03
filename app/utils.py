@@ -142,6 +142,15 @@ def find_ffmpeg(custom_path: Optional[str] = None) -> Optional[str]:
                 if candidate.is_file():
                     return str(candidate)
 
+    # Check PyInstaller _MEIPASS bundle first (for portable --onefile .exe)
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        meipass_dir = Path(meipass)
+        for candidate_name in ("ffmpeg.exe", "ffmpeg"):
+            candidate = meipass_dir / candidate_name
+            if candidate.is_file():
+                return str(candidate)
+
     # Check next to frozen executable or project root
     if getattr(sys, "frozen", False):
         base_dir = Path(sys.executable).resolve().parent
