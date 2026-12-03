@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -325,8 +326,11 @@ def download_media(
 
     if ffmpeg_exe:
         ff_path = Path(ffmpeg_exe)
+        ff_dir = str(ff_path.parent)
+        if ff_dir not in os.environ.get("PATH", "").split(os.pathsep):
+            os.environ["PATH"] = ff_dir + os.pathsep + os.environ.get("PATH", "")
         if ff_path.name.lower() in ("ffmpeg.exe", "ffmpeg"):
-            ydl_opts["ffmpeg_location"] = str(ff_path.parent)
+            ydl_opts["ffmpeg_location"] = ff_dir
         else:
             ydl_opts["ffmpeg_location"] = str(ff_path)
 
